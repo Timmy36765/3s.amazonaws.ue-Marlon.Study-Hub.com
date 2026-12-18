@@ -244,6 +244,7 @@ function renderPlayer(game) {
             data-reload="${state.reloadKey}"
             title="${escapeHtml(game.iframe.title || game.title)}"
             src="${escapeHtml(iframeSrc)}"
+            ${game.iframe.sandbox ? `sandbox="${escapeHtml(game.iframe.sandbox)}"` : ''}
             allow="${escapeHtml(game.iframe.allow || 'fullscreen')}"
           ></iframe>
         </div>

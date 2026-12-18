@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "id": "tag",
+    "title": "Tag",
+    "category": "Arcade",
+    "controls": "Keyboard",
+    "description": "Play Tag directly inside the iframe player.",
+    "thumbnail": "",
+    "artworkType": "custom",
+    "featured": true,
+    "iframe": {
+      "src": "https://pin-up-az.homes/storage/ag/arsenic/tag/index.html",
+      "title": "Tag",
+      "sandbox": "allow-scripts allow-pointer-lock allow-forms allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox",
+      "allow": "fullscreen",
+      "aspectRatio": "16:10"
+    }
+  }
+]
