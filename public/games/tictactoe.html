@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tic-Tac-Toe Strategy</title>
+<style>
+  :root {
+    --bg: #0f141c;
+    --panel: #18202c;
+    --cell: #232d3d;
+    --border: rgba(255,255,255,0.08);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+  .wrap {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    gap: 14px;
+  }
+  .hud {
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .scores { display: flex; gap: 14px; font-size: 13px; }
+  .lbl { color: var(--muted); margin-right: 4px; }
+  .val { font-weight: 700; }
+  .btns { display: flex; gap: 6px; }
+  button.btn {
+    background: #232d3d;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.btn.primary { background: var(--accent); color: #11151d; border-color: var(--accent); }
+  .board {
+    width: min(360px, 100%);
+    aspect-ratio: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .cell {
+    background: var(--cell);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 48px;
+    font-weight: 800;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 140ms;
+  }
+  .cell:hover:not(:disabled) { background: #2d3a4f; }
+  .cell.x { color: #f59e0b; }
+  .cell.o { color: #38bdf8; }
+  .cell.win { background: rgba(16, 185, 129, 0.2); border-color: #10b981; }
+  .status { font-size: 14px; color: var(--muted); min-height: 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud">
+    <div class="scores">
+      <div><span class="lbl">You</span><span id="sx" class="val">0</span></div>
+      <div><span class="lbl">Bot</span><span id="so" class="val">0</span></div>
+      <div><span class="lbl">Draw</span><span id="sd" class="val">0</span></div>
+    </div>
+    <div class="btns">
+      <button id="modeBtn" class="btn" type="button">Bot: Smart</button>
+      <button id="newBtn" class="btn primary" type="button">New Round</button>
+    </div>
+  </div>
+  <div id="board" class="board"></div>
+  <div id="status" class="status">Your turn (X)</div>
+</div>
+
+<script>
+(() => {
+  const boardEl = document.getElementById('board');
+  const statusEl = document.getElementById('status');
+  const sx = document.getElementById('sx');
+  const so = document.getElementById('so');
+  const sd = document.getElementById('sd');
+  const modeBtn = document.getElementById('modeBtn');
+  const newBtn = document.getElementById('newBtn');
+
+  const WINS = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  let cells = Array(9).fill('');
+  let winLine = [];
+  let over = false;
+  let thinking = false;
+  let smartBot = true;
+  let scores = { X: 0, O: 0, D: 0 };
+
+  modeBtn.addEventListener('click', () => {
+    smartBot = !smartBot;
+    modeBtn.textContent = smartBot ? 'Bot: Smart' : 'Bot: Casual';
+  });
+
+  newBtn.addEventListener('click', reset);
+
+  function checkWinner(b) {
+    for (const line of WINS) {
+      const [a, b1, c] = line;
+      if (b[a] && b[a] === b[b1] && b[a] === b[c]) return { winner: b[a], line };
+    }
+    if (b.every(Boolean)) return { winner: 'D', line: [] };
+    return null;
+  }
+
+  function minimax(b, isMax) {
+    const res = checkWinner(b);
+    if (res) {
+      if (res.winner === 'O') return 10;
+      if (res.winner === 'X') return -10;
+      return 0;
+    }
+    let best = isMax ? -Infinity : Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (!b[i]) {
+        b[i] = isMax ? 'O' : 'X';
+        const score = minimax(b, !isMax);
+        b[i] = '';
+        best = isMax ? Math.max(best, score) : Math.min(best, score);
+      }
+    }
+    return best;
+  }
+
+  function botMove() {
+    const empty = cells.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
+    if (!empty.length || over) return;
+
+    let move = empty[Math.floor(Math.random() * empty.length)];
+    if (smartBot) {
+      let bestScore = -Infinity;
+      for (const idx of empty) {
+        cells[idx] = 'O';
+        const s = minimax(cells, false);
+        cells[idx] = '';
+        if (s > bestScore) { bestScore = s; move = idx; }
+      }
+    }
+    cells[move] = 'O';
+    thinking = false;
+    finishOrContinue();
+  }
+
+  function finishOrContinue() {
+    const res = checkWinner(cells);
+    if (res) {
+      over = true;
+      winLine = res.line;
+      if (res.winner === 'X') { scores.X++; sx.textContent = scores.X; statusEl.textContent = 'You win this round!'; }
+      else if (res.winner === 'O') { scores.O++; so.textContent = scores.O; statusEl.textContent = 'Bot wins this round.'; }
+      else { scores.D++; sd.textContent = scores.D; statusEl.textContent = 'Draw game.'; }
+    } else {
+      statusEl.textContent = thinking ? 'Bot is choosing...' : 'Your turn (X)';
+    }
+    render();
+  }
+
+  function play(i) {
+    if (over || thinking || cells[i]) return;
+    cells[i] = 'X';
+    const res = checkWinner(cells);
+    if (res) {
+      finishOrContinue();
+      return;
+    }
+    thinking = true;
+    statusEl.textContent = 'Bot is choosing...';
+    render();
+    setTimeout(botMove, 380);
+  }
+
+  function reset() {
+    cells = Array(9).fill('');
+    winLine = [];
+    over = false;
+    thinking = false;
+    statusEl.textContent = 'Your turn (X)';
+    render();
+  }
+
+  function render() {
+    boardEl.innerHTML = '';
+    cells.forEach((val, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cell' + (val ? ` ${val.toLowerCase()}` : '') + (winLine.includes(idx) ? ' win' : '');
+      btn.textContent = val;
+      btn.disabled = Boolean(val) || over || thinking;
+      btn.addEventListener('click', () => play(idx));
+      boardEl.appendChild(btn);
+    });
+  }
+
+  reset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Skyline Runner</title>
+<style>
+  :root {
+    --bg: #0f141c;
+    --panel: #18202c;
+    --border: rgba(255,255,255,0.08);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+  .wrap {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    gap: 12px;
+  }
+  .hud {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stats { display: flex; gap: 20px; }
+  .lbl { color: var(--muted); font-size: 12px; margin-right: 6px; }
+  .val { font-weight: 700; }
+  .stage {
+    position: relative;
+    width: min(720px, 100%);
+    aspect-ratio: 16 / 9;
+    max-height: calc(100vh - 96px);
+    background: #141a24;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 20, 28, 0.86);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-align: center;
+    padding: 24px;
+  }
+  .overlay.hidden { display: none; }
+  .overlay p { color: var(--muted); font-size: 14px; max-width: 340px; }
+  .primary {
+    background: var(--accent);
+    color: #11151d;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud">
+    <div class="stats">
+      <div><span class="lbl">Distance</span><span id="score" class="val">0 m</span></div>
+      <div><span class="lbl">Best</span><span id="best" class="val">0 m</span></div>
+    </div>
+    <span style="font-size:12px;color:#94a3b8;">Space / Up: Jump (Double Jump) · Down: Slide</span>
+  </div>
+
+  <div class="stage">
+    <canvas id="c" width="720" height="405"></canvas>
+    <div id="overlay" class="overlay">
+      <h1 id="title">Skyline Runner</h1>
+      <p id="desc">Leap over rooftop barriers and duck under signal drones. Press Space or click to jump.</p>
+      <button id="startBtn" class="primary" type="button">Start Run</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const scoreEl = document.getElementById('score');
+  const bestEl = document.getElementById('best');
+  const overlay = document.getElementById('overlay');
+  const titleEl = document.getElementById('title');
+  const descEl = document.getElementById('desc');
+  const startBtn = document.getElementById('startBtn');
+
+  const BEST_KEY = 'recess_skyline_best';
+  let best = Number(localStorage.getItem(BEST_KEY) || 0);
+  bestEl.textContent = `${best} m`;
+
+  const GROUND = 330;
+  let running = false;
+  let raf = null;
+  let distance = 0;
+  let speed = 5.4;
+  let spawnTimer = 60;
+  let obstacles = [];
+  let bgOffset = 0;
+
+  const player = {
+    x: 90, y: GROUND - 44, w: 30, h: 44,
+    vy: 0, jumps: 0, sliding: false
+  };
+
+  function jump() {
+    if (!running) return;
+    if (player.jumps < 2) {
+      player.vy = player.jumps === 0 ? -12.4 : -10.6;
+      player.jumps += 1;
+      player.sliding = false;
+    }
+  }
+
+  function startGame() {
+    cancelAnimationFrame(raf);
+    distance = 0;
+    speed = 5.6;
+    spawnTimer = 50;
+    obstacles = [];
+    player.y = GROUND - 44;
+    player.vy = 0;
+    player.jumps = 0;
+    player.sliding = false;
+    running = true;
+    overlay.classList.add('hidden');
+    loop();
+  }
+
+  function gameOver() {
+    running = false;
+    cancelAnimationFrame(raf);
+    const m = Math.floor(distance);
+    if (m > best) {
+      best = m;
+      localStorage.setItem(BEST_KEY, String(best));
+      bestEl.textContent = `${best} m`;
+    }
+    titleEl.textContent = 'Run Ended';
+    descEl.textContent = `You cleared ${m} meters across the skyline.`;
+    startBtn.textContent = 'Play Again';
+    overlay.classList.remove('hidden');
+  }
+
+  function loop() {
+    if (!running) return;
+
+    distance += speed * 0.04;
+    speed = Math.min(11.5, 5.6 + distance * 0.004);
+    scoreEl.textContent = `${Math.floor(distance)} m`;
+    bgOffset = (bgOffset + speed * 0.4) % 160;
+
+    // Physics
+    const targetH = player.sliding ? 24 : 44;
+    player.h = targetH;
+    player.vy += 0.64;
+    player.y += player.vy;
+    if (player.y + player.h >= GROUND) {
+      player.y = GROUND - player.h;
+      player.vy = 0;
+      player.jumps = 0;
+    }
+
+    // Spawn obstacles
+    spawnTimer -= 1;
+    if (spawnTimer <= 0) {
+      const flying = Math.random() < 0.3 && distance > 40;
+      if (flying) {
+        obstacles.push({ x: canvas.width + 20, y: GROUND - 66, w: 34, h: 22, type: 'drone' });
+      } else {
+        const h = 28 + Math.floor(Math.random() * 24);
+        obstacles.push({ x: canvas.width + 20, y: GROUND - h, w: 26, h, type: 'crate' });
+      }
+      spawnTimer = Math.max(36, 84 - speed * 4) + Math.random() * 32;
+    }
+
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const o = obstacles[i];
+      o.x -= speed;
+      if (
+        player.x + 4 < o.x + o.w &&
+        player.x + player.w - 4 > o.x &&
+        player.y + 4 < o.y + o.h &&
+        player.y + player.h - 4 > o.y
+      ) {
+        return gameOver();
+      }
+      if (o.x + o.w < -40) obstacles.splice(i, 1);
+    }
+
+    draw();
+    raf = requestAnimationFrame(loop);
+  }
+
+  function draw() {
+    const grad = ctx.createLinearGradient(0, 0, 0, GROUND);
+    grad.addColorStop(0, '#131a26');
+    grad.addColorStop(1, '#2d221b');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Distant skyline blocks
+    ctx.fillStyle = 'rgba(15, 20, 28, 0.55)';
+    for (let i = -1; i < 7; i++) {
+      const bx = i * 160 - bgOffset;
+      const bh = 70 + ((i * 37) % 60);
+      ctx.fillRect(bx, GROUND - bh, 120, bh);
+    }
+
+    // Ground
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(0, GROUND, canvas.width, canvas.height - GROUND);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(0, GROUND, canvas.width, 3);
+
+    // Obstacles
+    for (const o of obstacles) {
+      ctx.fillStyle = o.type === 'drone' ? '#ef4444' : '#f59e0b';
+      ctx.beginPath();
+      ctx.roundRect(o.x, o.y, o.w, o.h, 4);
+      ctx.fill();
+    }
+
+    // Player
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.roundRect(player.x, player.y, player.w, player.h, 6);
+    ctx.fill();
+  }
+
+  window.addEventListener('keydown', e => {
+    if (['ArrowUp', 'ArrowDown', ' '].includes(e.key)) e.preventDefault();
+    if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') {
+      if (!running) startGame();
+      else jump();
+    }
+    if (e.key === 'ArrowDown' || e.key === 's') player.sliding = true;
+  });
+
+  window.addEventListener('keyup', e => {
+    if (e.key === 'ArrowDown' || e.key === 's') player.sliding = false;
+  });
+
+  canvas.addEventListener('mousedown', () => running ? jump() : startGame());
+  canvas.addEventListener('touchstart', e => {
+    e.preventDefault();
+    running ? jump() : startGame();
+  }, { passive: false });
+
+  startBtn.addEventListener('click', startGame);
+  draw();
+})();
+</script>
+</body>
+</html>
