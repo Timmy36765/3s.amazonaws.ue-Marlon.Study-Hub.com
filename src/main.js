@@ -17,6 +17,7 @@ const state = {
   reloadKey: 0,
   modalTab: null,
   copied: false,
+  notice: '',
   assetBase: '.',
 };
 
@@ -91,7 +92,11 @@ function getFilteredGames() {
 
 function renderArtworkHtml(game) {
   if (game.thumbnail) {
-    return `<img src="${escapeHtml(game.thumbnail)}" alt="${escapeHtml(game.title)} cover art" referrerpolicy="no-referrer" data-fallback-title="${escapeHtml(game.title)}" />`;
+    const thumbSrc =
+      state.assetBase === './public' && game.thumbnail.startsWith('./') && !game.thumbnail.startsWith('./public/') && !game.thumbnail.startsWith('./src/')
+        ? `./public/${game.thumbnail.slice(2)}`
+        : game.thumbnail;
+    return `<img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(game.title)} cover art" referrerpolicy="no-referrer" data-fallback-title="${escapeHtml(game.title)}" />`;
   }
   if (game.artworkType === 'memory') {
     return `
@@ -239,19 +244,26 @@ function renderPlayer(game) {
         </div>
 
         <div id="gameStage" class="iframe-frame ${ratioClass}">
-          <iframe
-            id="gameIframe"
-            data-reload="${state.reloadKey}"
-            title="${escapeHtml(game.iframe.title || game.title)}"
-            src="${escapeHtml(iframeSrc)}"
-            ${game.iframe.sandbox ? `sandbox="${escapeHtml(game.iframe.sandbox)}"` : ''}
-            allow="${escapeHtml(game.iframe.allow || 'fullscreen')}"
-          ></iframe>
+          ${
+            iframeSrc
+              ? `<iframe
+                  id="gameIframe"
+                  data-reload="${state.reloadKey}"
+                  title="${escapeHtml(game.iframe.title || game.title)}"
+                  src="${escapeHtml(iframeSrc)}"
+                  ${game.iframe.sandbox ? `sandbox="${escapeHtml(game.iframe.sandbox)}"` : ''}
+                  allow="${escapeHtml(game.iframe.allow || 'fullscreen')}"
+                ></iframe>`
+              : `<div class="artwork-fallback" style="height:100%;">
+                  <h2 style="font-size:20px;font-weight:700;color:#fff;margin-bottom:8px;">${escapeHtml(game.title)}</h2>
+                  <p style="font-size:14px;color:#94a3b8;max-width:360px;">No site link was provided for this game yet.</p>
+                </div>`
+          }
         </div>
 
         <div class="player-footer">
           <p>${escapeHtml(game.description)}</p>
-          <span class="font-mono">iframe src: ${escapeHtml(iframeSrc)}</span>
+          <span class="font-mono">${iframeSrc ? `iframe src: ${escapeHtml(iframeSrc)}` : 'no site set'}</span>
         </div>
 
         ${
@@ -367,7 +379,7 @@ function renderCatalog() {
         <h3>No games added yet</h3>
         <p>Your catalog is empty. Add a game iframe URL or edit games.json to get started.</p>
         <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
-          <button type="button" class="btn-primary" data-action="open-modal" data-tab="add">Add Game</button>
+          <button type="button" class="btn-primary" data-action="open-modal" data-tab="add">Request a Game</button>
           <button type="button" class="btn-secondary" data-action="open-modal" data-tab="json">${icons.code}<span>View games.json</span></button>
         </div>
       </div>`;
@@ -427,7 +439,7 @@ function renderCatalog() {
         <div class="catalog-toolbar">
           <div>
             <h2 class="catalog-heading">Game Library</h2>
-            <p class="catalog-count tabular-nums">${filtered.length} ${filtered.length === 1 ? 'game' : 'games'} loaded from JSON iframe catalog</p>
+            <p class="catalog-count tabular-nums">${filtered.length} ${filtered.length === 1 ? 'game' : 'games'}</p>
           </div>
           <div class="toolbar-controls">
             <div class="search-wrap">
@@ -462,80 +474,32 @@ function renderModal() {
   return `
     <div class="modal-backdrop" role="dialog" aria-modal="true" data-action="backdrop-close">
       <div class="modal-card">
-        <div class="modal-head">
-          <div class="filter-tabs">
-            <button type="button" class="filter-tab ${state.modalTab === 'add' ? 'active' : ''}" data-action="switch-modal" data-tab="add">Add Iframe Game</button>
-            <button type="button" class="filter-tab ${state.modalTab === 'json' ? 'active' : ''}" data-action="switch-modal" data-tab="json">games.json Catalog</button>
-          </div>
-          <button type="button" class="text-link-btn" data-action="close-modal" aria-label="Close dialog">${icons.close}</button>
-        </div>
-
         ${
           state.modalTab === 'add'
-            ? `<form id="addGameForm" class="modal-body">
+            ? `<div class="modal-head" style="justify-content:flex-end;">
+                <button type="button" class="text-link-btn" data-action="close-modal" aria-label="Close dialog">${icons.close}</button>
+              </div>
+              <form id="addGameForm" class="modal-body">
                 <div>
-                  <h2 style="font-size:18px;font-weight:700;">Add Game Iframe</h2>
-                  <p style="font-size:12px;color:#94a3b8;margin-top:4px;">Add any HTML5 game URL or paste an &lt;iframe&gt; snippet. Saved locally and ready to export to games.json.</p>
-                </div>
-                <div id="formError" class="error-banner" style="display:none;"></div>
-                <div class="form-grid">
-                  <div>
-                    <label class="field-label" for="fTitle">Game Title</label>
-                    <input id="fTitle" class="field-input" type="text" placeholder="e.g. Hexa Blast" required />
-                  </div>
-                  <div>
-                    <label class="field-label" for="fCategory">Category</label>
-                    <select id="fCategory" class="field-input">
-                      <option value="Arcade">Arcade</option>
-                      <option value="Puzzle">Puzzle</option>
-                      <option value="Action">Action</option>
-                      <option value="Strategy">Strategy</option>
-                    </select>
-                  </div>
+                  <label class="field-label" for="fTitle">1. Name of the game</label>
+                  <input id="fTitle" class="field-input" type="text" required />
                 </div>
                 <div>
-                  <label class="field-label" for="fIframe">Iframe URL or &lt;iframe&gt; HTML</label>
-                  <input id="fIframe" class="field-input font-mono" type="text" placeholder="https://example.com/game/" required />
+                  <label class="field-label" for="fSite">2. Site its on (optional)</label>
+                  <input id="fSite" class="field-input" type="text" />
                 </div>
-                <div class="form-grid">
-                  <div>
-                    <label class="field-label" for="fControls">Controls</label>
-                    <input id="fControls" class="field-input" type="text" value="Keyboard / Mouse" />
-                  </div>
-                  <div>
-                    <label class="field-label" for="fDesc">Short Description</label>
-                    <input id="fDesc" class="field-input" type="text" placeholder="Optional summary" />
-                  </div>
-                </div>
-                ${
-                  state.customGames.length
-                    ? `<div style="border-top:1px solid var(--border);padding-top:12px;">
-                        <div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">Custom added games (${state.customGames.length})</div>
-                        <div class="custom-list">
-                          ${state.customGames
-                            .map(
-                              (cg) => `
-                              <div class="custom-item">
-                                <span>${escapeHtml(cg.title)}</span>
-                                <button type="button" class="text-link-btn" data-action="remove-custom" data-id="${escapeHtml(cg.id)}">Remove</button>
-                              </div>`
-                            )
-                            .join('')}
-                        </div>
-                      </div>`
-                    : ''
-                }
                 <div class="modal-actions">
                   <button type="button" class="btn-secondary" data-action="close-modal">Cancel</button>
-                  <button type="submit" class="btn-primary">Add to Catalog</button>
+                  <button type="submit" class="btn-primary">Submit</button>
                 </div>
               </form>`
-            : `<div class="modal-body">
+            : `<div class="modal-head">
+                <span style="font-size:14px;font-weight:600;color:#fff;">games.json Catalog</span>
+                <button type="button" class="text-link-btn" data-action="close-modal" aria-label="Close dialog">${icons.close}</button>
+              </div>
+              <div class="modal-body">
                 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
-                  <div>
-                    <h2 style="font-size:18px;font-weight:700;">JSON Iframe Catalog</h2>
-                    <p style="font-size:12px;color:#94a3b8;margin-top:2px;">Loaded from <span class="font-mono">games.json</span> — each entry defines an iframe embed.</p>
-                  </div>
+                  <p style="font-size:12px;color:#94a3b8;">Loaded from <span class="font-mono">games.json</span> — each entry defines an iframe embed.</p>
                   <div style="display:flex;gap:8px;">
                     <button type="button" class="btn-secondary" data-action="copy-json">${state.copied ? 'Copied' : 'Copy JSON'}</button>
                     <button type="button" class="btn-primary btn-primary-sm" data-action="download-json">Download games.json</button>
@@ -569,11 +533,21 @@ function render() {
           <a href="#catalog" class="nav-link ${state.activeCategory === 'Puzzle' ? 'active' : ''}" data-action="nav-cat" data-cat="Puzzle">Puzzle</a>
           <a href="#catalog" class="nav-link ${state.activeCategory === 'Favorites' ? 'active' : ''}" data-action="nav-cat" data-cat="Favorites">Favorites</a>
         </nav>
-        <button type="button" class="btn-primary btn-primary-sm" data-action="open-modal" data-tab="add">Add Game</button>
+        <button type="button" class="btn-primary btn-primary-sm" data-action="open-modal" data-tab="add">Request a Game</button>
       </div>
     </header>
 
     <main class="main-content">
+      ${
+        state.notice
+          ? `<div style="background:rgba(16,185,129,0.12);border-bottom:1px solid rgba(16,185,129,0.3);padding:12px 0;">
+              <div class="container" style="display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:#a7f3d0;">
+                <span>${escapeHtml(state.notice)}</span>
+                <button type="button" class="text-link-btn" style="color:#a7f3d0;" data-action="dismiss-notice">Dismiss</button>
+              </div>
+            </div>`
+          : ''
+      }
       ${activeGame ? renderPlayer(activeGame) : renderHero(featured)}
       ${renderRecents()}
       ${renderCatalog()}
@@ -584,7 +558,7 @@ function render() {
         <p>Marlon Study Hub — HTML5 iframe games loaded from games.json</p>
         <div class="footer-actions">
           <button type="button" class="text-link-btn" data-action="open-modal" data-tab="json">Inspect games.json</button>
-          <button type="button" class="text-link-btn" data-action="open-modal" data-tab="add">Add Iframe Game</button>
+          <button type="button" class="text-link-btn" data-action="open-modal" data-tab="add">Request a Game</button>
         </div>
       </div>
     </footer>
@@ -622,30 +596,22 @@ document.addEventListener('submit', (e) => {
   if (!e.target || e.target.id !== 'addGameForm') return;
   e.preventDefault();
   const title = document.getElementById('fTitle').value.trim();
-  const category = document.getElementById('fCategory').value;
-  const raw = document.getElementById('fIframe').value.trim();
-  const controls = document.getElementById('fControls').value.trim() || 'Keyboard / Mouse';
-  const desc = document.getElementById('fDesc').value.trim();
-  const errEl = document.getElementById('formError');
+  const rawSite = document.getElementById('fSite').value.trim();
+  if (!title) return;
 
-  let src = raw;
-  if (raw.toLowerCase().includes('<iframe')) {
-    const match = raw.match(/src=["']([^"']+)["']/i);
-    if (!match || !match[1]) {
-      errEl.textContent = 'Could not find a src attribute in the iframe HTML.';
-      errEl.style.display = 'block';
-      return;
-    }
-    src = match[1];
+  let src = rawSite;
+  if (rawSite.toLowerCase().includes('<iframe')) {
+    const match = rawSite.match(/src=["']([^"']+)["']/i);
+    src = match && match[1] ? match[1] : '';
   }
 
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'game';
   const newGame = {
     id: `${slug}-${Date.now().toString(36)}`,
     title,
-    category,
-    controls,
-    description: desc || `Custom iframe game loaded from ${src}.`,
+    category: 'Arcade',
+    controls: 'Keyboard / Mouse',
+    description: src ? `Site: ${src}` : '',
     artworkType: 'custom',
     isCustom: true,
     iframe: {
@@ -659,7 +625,18 @@ document.addEventListener('submit', (e) => {
   state.customGames = [...state.customGames, newGame];
   writeStorage(CUSTOM_GAMES_KEY, state.customGames);
   state.modalTab = null;
-  selectGame(newGame.id);
+  state.activeGameId = null;
+  state.activeCategory = 'All';
+  state.searchQuery = '';
+  state.notice = `"${title}" was submitted.`;
+  render();
+  document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+  setTimeout(() => {
+    if (state.notice === `"${title}" was submitted.`) {
+      state.notice = '';
+      render();
+    }
+  }, 4000);
 });
 
 document.addEventListener('click', async (e) => {
@@ -689,6 +666,9 @@ document.addEventListener('click', async (e) => {
     if (id) selectGame(id);
   } else if (action === 'close-player') {
     state.activeGameId = null;
+    render();
+  } else if (action === 'dismiss-notice') {
+    state.notice = '';
     render();
   } else if (action === 'toggle-fav') {
     const id = target.getAttribute('data-id');

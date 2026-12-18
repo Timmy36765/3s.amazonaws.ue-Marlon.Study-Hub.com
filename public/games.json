@@ -5,12 +5,165 @@
     "category": "Arcade",
     "controls": "Keyboard",
     "description": "Play Tag directly inside the iframe player.",
-    "thumbnail": "",
+    "thumbnail": "./tag-cover.jpg?v=2",
     "artworkType": "custom",
     "featured": true,
     "iframe": {
       "src": "https://pin-up-az.homes/storage/ag/arsenic/tag/index.html",
       "title": "Tag",
+      "sandbox": "allow-scripts allow-pointer-lock allow-forms allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox",
+      "allow": "fullscreen",
+      "aspectRatio": "16:10"
+    }
+  },
+  {
+    "id": "retrobowl",
+    "title": "Retro Bowl",
+    "category": "Action",
+    "controls": "Mouse / Keyboard",
+    "description": "Play Retro Bowl directly inside the iframe player.",
+    "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQUKEagX7ks-EfoJVdzzGuCbN6TzMloQ4SPVeytxOtm43lm4_ZPvdPs4wFUUEItbkMLfZX56rhzYWzOixZ50_gRoKnDuSlTjmzibNLmB-WFTQ&s=10",
+    "artworkType": "custom",
+    "featured": false,
+    "iframe": {
+      "src": "https://pin-up-az.homes/seraph-games/retrobowl/index.html",
+      "title": "Retrobowl",
+      "sandbox": "allow-scripts allow-pointer-lock allow-forms allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox",
+      "allow": "fullscreen",
+      "aspectRatio": "16:10"
+    }
+  },
+  {
+    "id": "drive-mad",
+    "title": "Drive Mad",
+    "category": "Action",
+    "controls": "Keyboard",
+    "description": "Play Drive Mad directly inside the iframe player.",
+    "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQU_YY9rgKDc26BgE3ZHUU6zOetf1wKCl6IxJrrJbJc7g&s=10",
+    "artworkType": "custom",
+    "featured": false,
+    "iframe": {
+      "src": "https://pin-up-az.homes/storage/ag/arsenic/drive-mad/index.html",
+      "title": "Drive Mad",
+      "sandbox": "allow-scripts allow-pointer-lock allow-forms allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox",
+      "allow": "fullscreen",
+      "aspectRatio": "16:10"
+    }
+  },
+  {
+    "id": "ovo-2",
+    "title": "OvO 2",
+    "category": "Action",
+    "controls": "Keyboard",
+    "description": "Play OvO 2 directly inside the iframe player.",
+    "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZKhEPSiOnHciFFllXtsaQM3JAtdWAJYyjDCm9kREErw&s=10",
+    "artworkType": "custom",
+    "featured": false,
+    "iframe": {
+      "src": "https://pin-up-az.homes/f/g/hs/truffled.lol/games/OvO2/index.html",
+      "title": "OvO 2",
+      "sandbox": "allow-scripts allow-pointer-lock allow-forms allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox",
+      "allow": "fullscreen",
+      "aspectRatio": "16:10"
+    }
+  },
+  {
+    "id": "fnf",
+    "title": "FNF",
+    "category": "Arcade",
+    "controls": "Keyboard",
+    "description": "Play FNF directly inside the iframe player.",
+    "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTqAQH6yG8X69UuBaiImt5dj1WZ0FNtmBJ60yMXEUNI3w&s=10",
+    "artworkType": "custom",
+    "featured": false,
+    "iframe": {
+      "src": "https://pin-up-az.homes/seraph-games/fnf/index.html",
+      "title": "Fnf",
+      "sandbox": "allow-scripts allow-pointer-lock allow-forms allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox",
+      "allow": "fullscreen",
+      "aspectRatio": "16:10"
+    }
+  },
+  {
+    "id": "basketball-stars",
+    "title": "Basketball Stars",
+    "category": "Action",
+    "controls": "Keyboard",
+    "description": "Play Basketball Stars directly inside the iframe player.",
+    "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQHPzrznYD0vNYK_o8l_QxspBc3YOHvrcB-NnaVvI2Mbw&s=10",
+    "artworkType": "custom",
+    "featured": false,
+    "iframe": {
+      "src": "https://pin-up-az.homes/f/g/hs/truffled.lol/games/basketballstars/index.html",
+      "title": "Basketball Stars",
+      "sandbox": "allow-scripts allow-pointer-lock allow-forms allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox",
+      "allow": "fullscreen",
+      "aspectRatio": "16:10"
+    }
+  },
+  {
+    "id": "fnaf",
+    "title": "Five Nights at Freddy's",
+    "category": "Strategy",
+    "controls": "Mouse",
+    "description": "Play Five Nights at Freddy's directly inside the iframe player.",
+    "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZmyjyAZZ80k6WrXoeVq-5i0xSEs9jFhj3VW12soE6dw&s=10",
+    "artworkType": "custom",
+    "featured": false,
+    "iframe": {
+      "src": "https://pin-up-az.homes/seraph-games/fnaf/index.html",
+      "title": "Five Nights at Freddy's",
+      "sandbox": "allow-scripts allow-pointer-lock allow-forms allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox",
+      "allow": "fullscreen",
+      "aspectRatio": "16:10"
+    }
+  },
+  {
+    "id": "snowrider3d",
+    "title": "Snow Rider 3D",
+    "category": "Action",
+    "controls": "Keyboard",
+    "description": "Play Snow Rider 3D directly inside the iframe player.",
+    "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6pS3o08fzxEzuRAoytufvSQllcJauClfGne_lkkSa1Q&s=10",
+    "artworkType": "custom",
+    "featured": false,
+    "iframe": {
+      "src": "https://pin-up-az.homes/seraph-games/snowrider3d/index.html",
+      "title": "Snowrider3d",
+      "sandbox": "allow-scripts allow-pointer-lock allow-forms allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox",
+      "allow": "fullscreen",
+      "aspectRatio": "16:10"
+    }
+  },
+  {
+    "id": "idle-mining-empire",
+    "title": "Idle Mining Empire",
+    "category": "Strategy",
+    "controls": "Mouse",
+    "description": "Play Idle Mining Empire directly inside the iframe player.",
+    "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDOCipc0NHvV2naMYmIiuMATXuwj3oBO2e1M533ANZig&s=10",
+    "artworkType": "custom",
+    "featured": false,
+    "iframe": {
+      "src": "https://pin-up-az.homes/gn.html?id=364&fb=%2Fstudy-media%2Fiframe%2F364.html%3Fv%3Dsm2",
+      "title": "Idle Mining Empire",
+      "sandbox": "allow-scripts allow-pointer-lock allow-forms allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox",
+      "allow": "fullscreen",
+      "aspectRatio": "16:10"
+    }
+  },
+  {
+    "id": "ragdoll-archers",
+    "title": "Ragdoll Archers",
+    "category": "Action",
+    "controls": "Mouse",
+    "description": "Play Ragdoll Archers directly inside the iframe player.",
+    "thumbnail": "",
+    "artworkType": "custom",
+    "featured": false,
+    "iframe": {
+      "src": "https://pin-up-az.homes/f/g/hs/truffled.lol/games/ragdoll-archers/index.html",
+      "title": "Ragdoll Archers",
       "sandbox": "allow-scripts allow-pointer-lock allow-forms allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox",
       "allow": "fullscreen",
       "aspectRatio": "16:10"
