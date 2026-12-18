@@ -360,6 +360,16 @@ function renderCatalog() {
         <p>${escapeHtml(state.loadError)}</p>
         <button type="button" class="btn-primary" data-action="retry-load">Retry</button>
       </div>`;
+  } else if (getAllGames().length === 0) {
+    gridHtml = `
+      <div class="empty-state">
+        <h3>No games added yet</h3>
+        <p>Your catalog is empty. Add a game iframe URL or edit games.json to get started.</p>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
+          <button type="button" class="btn-primary" data-action="open-modal" data-tab="add">Add Game</button>
+          <button type="button" class="btn-secondary" data-action="open-modal" data-tab="json">${icons.code}<span>View games.json</span></button>
+        </div>
+      </div>`;
   } else if (filtered.length === 0) {
     gridHtml = `
       <div class="empty-state">
@@ -484,7 +494,7 @@ function renderModal() {
                 </div>
                 <div>
                   <label class="field-label" for="fIframe">Iframe URL or &lt;iframe&gt; HTML</label>
-                  <input id="fIframe" class="field-input font-mono" type="text" placeholder="./games/snake.html or https://example.com/game/" required />
+                  <input id="fIframe" class="field-input font-mono" type="text" placeholder="https://example.com/game/" required />
                 </div>
                 <div class="form-grid">
                   <div>
