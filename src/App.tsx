@@ -49,7 +49,7 @@ export default function App() {
     setLoading(true);
     setLoadError('');
     try {
-      const res = await fetch('/games.json');
+      const res = await fetch('./games.json');
       if (!res.ok) throw new Error(`Failed to load catalog (${res.status})`);
       const data = (await res.json()) as GameEntry[];
       setBaseGames(data);
